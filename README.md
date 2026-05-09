@@ -90,7 +90,6 @@ git clone https://github.com/talamezher/cost-sensitive-learning.git
 cd cost-sensitive-learning
 pip install -r requirements.txt
 cd code && python cost_sensitive_learning.py
-# opens dashboard: dashboard/cost_sensitive_dashboard.html
 ```
 
 ---
