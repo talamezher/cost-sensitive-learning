@@ -8,7 +8,7 @@
 You can access the interactive dashboard here: [Dashboard Link](https://talamezher.github.io/cost-sensitive-learning/) open in any browser, no server needed.
 >
 > 
-=======
+
 
 
 ## Project overview
@@ -93,8 +93,7 @@ cd code && python cost_sensitive_learning.py
 
 ---
 
-<<<<<<< HEAD
+
 **Authors:** Tala Mezher, Fida Karam, Moustapha Zeineddine · [github.com/talamezher](https://github.com/talamezher) · May 2026
 =======
-**Author:** Tala Mezher · [github.com/talamezher](https://github.com/talamezher) · May 2026
->>>>>>> d10ab5c (Track README.md in the root folder)
+
