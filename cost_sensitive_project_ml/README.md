@@ -75,7 +75,7 @@ cost-sensitive-learning/
 │   └── sensitivity_analysis.csv
 ├── paper/
 │   ├── cost_sensitive_learning.docx
-│   ├──  cost_sensitive_learning.tex
+│   ├── cost_sensitive_learning.tex
 │   ├── research_paper.pdf
 │   └── research_paper.tex
 
