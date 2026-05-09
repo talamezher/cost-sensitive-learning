@@ -1,0 +1,13 @@
+Model,P1,P2,P3
+LR_Base,C=10,max_iter=2000,—
+LR_CS,C=0.01,max_iter=2000,—
+DT_Base,max_depth=7,min_leaf=5,—
+DT_CS,max_depth=3,min_leaf=5,—
+GBM_Base,ne=100,lr=0.05,d=3
+GBM_CS,ne=100,lr=0.05,d=3
+RF_Base,ne=200,d=6,leaf=1
+RF_CS,ne=200,d=4,leaf=3
+SVM_Base,C=10,kernel=rbf,—
+SVM_CS,C=0.1,kernel=rbf,—
+kNN_Base,k=3,w=uniform,—
+kNN_CS,k=3,w=uniform,—
