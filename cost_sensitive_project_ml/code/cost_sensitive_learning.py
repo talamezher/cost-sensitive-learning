@@ -3,7 +3,7 @@
 COST-SENSITIVE LEARNING FOR MEDICAL DIAGNOSIS  — COMPLETE STUDY
 Breast Cancer Wisconsin Diagnostic Dataset (UCI)
 =============================================================================
-Authors : Tala Mezher, Fida Karam, Moustapha Zeineddine  (Masters Applied Machine Learning)
+Authors : Tala Mezher, Fida Karam, Moustapha Zeineddine  (Applied Machine Learning)
 Dataset : UCI Breast Cancer Wisconsin Diagnostic — sklearn built-in
 Task    : Binary classification  Malignant(1) vs Benign(0)
           FN (missed cancer) cost >> FP (unnecessary follow-up) cost
