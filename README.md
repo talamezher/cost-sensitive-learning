@@ -1,4 +1,5 @@
 # Cost-Sensitive Learning for Medical Diagnosis
+<<<<<<< HEAD
 ### Applied Machine Learning 
 
 [![Python](https://img.shields.io/badge/Python-3.9%2B-blue)](https://python.org)
@@ -6,6 +7,15 @@
 
 > **Live dashboard:**
 You can access the interactive dashboard here: [Dashboard Link](https://talamezher.github.io/cost-sensitive-learning/) open in any browser, no server needed.
+=======
+### Applied Machine Learning — Masters Research Project
+
+[![Python](https://img.shields.io/badge/Python-3.9%2B-blue)](https://python.org)
+[![sklearn](https://img.shields.io/badge/scikit--learn-1.3%2B-orange)](https://scikit-learn.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+
+> **Live dashboard:** open `dashboard/cost_sensitive_dashboard.html` in any browser — no server needed.
+>>>>>>> d10ab5c (Track README.md in the root folder)
 
 ---
 
@@ -91,4 +101,8 @@ cd code && python cost_sensitive_learning.py
 
 ---
 
+<<<<<<< HEAD
 **Authors:** Tala Mezher, Fida Karam, Moustapha Zeineddine · [github.com/talamezher](https://github.com/talamezher) · May 2026
+=======
+**Author:** Tala Mezher · [github.com/talamezher](https://github.com/talamezher) · May 2026
+>>>>>>> d10ab5c (Track README.md in the root folder)
