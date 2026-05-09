@@ -4,7 +4,7 @@
 [![Python](https://img.shields.io/badge/Python-3.9%2B-blue)](https://python.org)
 [![sklearn](https://img.shields.io/badge/scikit--learn-1.3%2B-orange)](https://scikit-learn.org)
 
-> **Live dashboard:** ## Dashboard
+> **Live dashboard:**
 You can access the interactive dashboard here: [Dashboard Link](https://talamezher.github.io/cost-sensitive-learning/) open in any browser, no server needed.
 
 ---
