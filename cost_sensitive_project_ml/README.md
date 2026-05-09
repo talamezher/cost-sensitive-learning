@@ -6,8 +6,10 @@
 
 > **Live dashboard:**
 You can access the interactive dashboard here: [Dashboard Link](https://talamezher.github.io/cost-sensitive-learning/) open in any browser, no server needed.
+>
+> 
 
----
+
 
 ## Project overview
 
@@ -66,12 +68,17 @@ cost-sensitive-learning/
 │   ├── fig10_sensitivity_analysis.png
 │   └── fig11_learning_curves.png
 ├── data/
+│   ├── breast_cancer.csv
 │   ├── results_summary.csv
 │   ├── significance_tests.csv
 │   ├── hyperparameters.csv
 │   └── sensitivity_analysis.csv
 ├── paper/
-│   └── cost_sensitive_learning.docx  ← 15+ references, SVM theory, all sections
+│   ├── cost_sensitive_learning.docx
+│   ├──  cost_sensitive_learning.tex
+│   ├── research_paper.pdf
+│   └── research_paper.tex
+
 ├── requirements.txt
 ├── LICENSE
 └── README.md
@@ -86,9 +93,11 @@ git clone https://github.com/talamezher/cost-sensitive-learning.git
 cd cost-sensitive-learning
 pip install -r requirements.txt
 cd code && python cost_sensitive_learning.py
-# opens dashboard: dashboard/cost_sensitive_dashboard.html
 ```
 
 ---
 
+
 **Authors:** Tala Mezher, Fida Karam, Moustapha Zeineddine · [github.com/talamezher](https://github.com/talamezher) · May 2026
+
+
