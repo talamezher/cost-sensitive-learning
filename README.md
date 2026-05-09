@@ -68,14 +68,15 @@ cost-sensitive-learning/
 │   ├── fig10_sensitivity_analysis.png
 │   └── fig11_learning_curves.png
 ├── data/
-│   ├── results_summary.csv
+│   ├──  breast_cancer.csv
+│   ├──  results_summary.csv
 │   ├── significance_tests.csv
 │   ├── hyperparameters.csv
 │   └── sensitivity_analysis.csv
 ├── paper/
-│   └── cost_sensitive_learning.docx
-│   └── cost_sensitive_learning.tex
-│   └── research_paper.pdf
+│   ├── cost_sensitive_learning.docx
+│   ├──  cost_sensitive_learning.tex
+│   ├── research_paper.pdf
 │   └── research_paper.tex
 
 ├── requirements.txt
