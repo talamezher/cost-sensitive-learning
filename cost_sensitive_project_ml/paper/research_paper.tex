@@ -1,0 +1,799 @@
+\documentclass[11pt,a4paper]{article}
+
+% ── Page geometry ──────────────────────────────────────────
+\usepackage[a4paper,margin=2.5cm,top=3cm,bottom=3cm]{geometry}
+\usepackage[onehalfspacing]{setspace}
+
+% ── Core packages ──────────────────────────────────────────
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{fancyhdr}
+\usepackage{mathptmx}
+\usepackage{times}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[explicit]{titlesec}
+
+% ── Title/author formatting ────────────────────────────────
+\usepackage{authblk}
+
+% ── Colors ─────────────────────────────────────────────────
+\definecolor{rose}{RGB}{139,34,82}
+\definecolor{navy}{RGB}{30,58,95}
+\definecolor{sage}{RGB}{58,107,74}
+\definecolor{amber}{RGB}{139,90,30}
+
+% ── Hyperref ───────────────────────────────────────────────
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  citecolor=navy,
+  urlcolor=rose,
+  pdftitle={Cost-Sensitive Learning for Medical Diagnosis},
+  pdfauthor={Mezher, Karam, Zeineddine},
+}
+
+% ── Column types ───────────────────────────────────────────
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% ── Section formatting ─────────────────────────────────────
+\titleformat{\section}{\large\bfseries}{\thesection}{0.8em}{#1}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.7em}{#1}
+\titleformat{\subsubsection}{\normalsize\itshape}{\thesubsubsection}{0.6em}{#1}
+\titlespacing{\section}{0pt}{14pt}{10pt}
+\titlespacing{\subsection}{0pt}{10pt}{8pt}
+\titlespacing{\subsubsection}{0pt}{8pt}{4pt}
+
+% ── Custom commands ────────────────────────────────────────
+\newcommand{\cfn}{C_{\mathrm{FN}}}
+\newcommand{\cfp}{C_{\mathrm{FP}}}
+\newcommand{\taustar}{\tau^{\ast}}
+\newcommand{\etal}{et~al.}
+
+% ── Header/footer ─────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Cost-Sensitive Learning for Medical Diagnosis}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ── Bibliography ───────────────────────────────────────────
+\bibliographystyle{plainnat}
+
+% ══════════════════════════════════════════════════════════════
+\begin{document}
+
+% ── Title page ─────────────────────────────────────────────
+\begin{center}
+\vspace*{1.5cm}
+{\LARGE\bfseries Cost-Sensitive Learning for Medical Diagnosis:\\[0.3cm]
+Asymmetric Misclassification Costs in Breast Cancer Detection}
+\vspace{1.2cm}
+
+{\large
+Tala Mezher\\[0.3cm]
+Fida Karam\\[0.3cm]
+Moustapha Zeineddine
+}
+\vspace{0.8cm}
+
+{\normalsize
+Applied Machine Learning\\
+Under the Supervision of Dr. Seifeddine Kadry
+}
+\vspace{0.6cm}
+
+{\small May 2026}
+\vspace{2cm}
+\end{center}
+
+% ── Abstract ───────────────────────────────────────────────
+\section*{Abstract}
+
+Standard supervised learning algorithms optimize for accuracy, an objective that
+implicitly assumes equal misclassification costs—a catastrophically inappropriate
+assumption for clinical screening. In breast cancer diagnosis, a false negative
+(missed malignancy) carries consequences an order of magnitude more severe than
+a false positive (unnecessary follow-up biopsy). This research presents a
+comprehensive, controlled study of cost-sensitive learning applied to the UCI
+Breast Cancer Wisconsin Diagnostic Dataset (n=569, 30 features). We evaluate six
+algorithm families (Logistic Regression, Decision Tree, Gradient Boosting,
+Random Forest, Support Vector Machine, k-Nearest Neighbours) in standard and
+cost-sensitive configurations, using a domain-justified 10:1 cost matrix
+(missed cancer: false alarm). Cost-sensitivity is implemented through three
+complementary mechanisms: class-weighted loss, sample reweighting, and
+Bayes-optimal threshold adjustment ($\taustar = 0.091$). All models undergo
+nested cross-validation (GridSearchCV inner, 10-fold outer), hyperparameter
+tuning, and paired statistical significance testing. Sensitivity analysis across
+five cost ratios ($\cfn \in \{2,5,10,15,20\}$) demonstrates robustness. Results
+show consistent recall improvements ($+2.4$ to $+6.6$ percentage points) and
+significant cost reductions (kNN: $-49.7\%$). Cost weighting acts as an implicit
+regularizer, reducing overfitting in ensemble methods by 3$-$5 percentage points.
+All findings are validated through learning curve analysis, synthetic dataset
+experiments, and paired t-tests (five of six recall improvements significant at
+$\alpha = 0.05$).
+
+\vspace{0.5cm}
+\noindent\textbf{Keywords:} cost-sensitive learning, medical diagnosis, breast cancer, asymmetric costs, decision threshold optimization, class imbalance, support vector machines, gradient boosting, machine learning.
+
+\newpage
+\tableofcontents
+\newpage
+
+% ════════════════════════════════════════════════════════════
+\section{Introduction}
+\label{sec:intro}
+
+Machine learning has achieved impressive results in medical imaging and clinical
+decision support. However, the standard machine learning paradigm of minimizing
+zero-one loss, or equivalently maximizing accuracy, fundamentally ignores the
+asymmetric consequences of different error types. In breast cancer screening,
+the cost structure is clear: a missed malignancy may delay treatment by months,
+substantially worsening prognosis and patient outcomes, while a false alarm
+leads to a biopsy that is invasive but medically manageable and recoverable.
+
+Breast cancer represents the most frequently diagnosed cancer among women
+globally, accounting for approximately 2.3 million new cases annually. Early and
+accurate detection dramatically improves survival rates. Five-year survival
+exceeds 99\% when caught at stage I but falls to 27\% at stage IV. Any
+classifier deployed in this domain must therefore prioritize sensitivity: it
+must minimize missed positives even at the expense of additional false alarms.
+
+This motivates a departure from accuracy-based training toward \textbf{cost-sensitive
+learning}, a family of methods that incorporates a domain-specified cost matrix
+directly into model training and decision-making.
+
+\subsection{Research Questions and Contributions}
+
+This study addresses four core research questions:
+\begin{enumerate}
+  \item To what extent do cost-sensitive variants of standard classifiers improve
+        recall and reduce total expected cost on a real clinical dataset?
+  \item Does the Bayes-optimal decision threshold derived from the cost matrix
+        yield consistent gains across algorithm families?
+  \item Are the observed improvements statistically significant, and how robust
+        are they to cost ratio specification?
+  \item Do cost-sensitive class weights serve as an implicit regularizer in
+        ensemble models?
+\end{enumerate}
+
+Our contributions are: (i)~a systematic comparison of six algorithm families
+under matched standard and cost-sensitive configurations; (ii)~nested GridSearchCV
+hyperparameter tuning optimized for recall; (iii)~sensitivity analysis across
+five cost ratio settings; (iv)~overfitting analysis via learning curves; and
+(v)~paired statistical significance assessment across all model-metric
+combinations.
+
+% ════════════════════════════════════════════════════════════
+\section{Problem Definition and Background}
+\label{sec:problem}
+
+\subsection{Cost Matrix and Clinical Motivation}
+
+Let $\mathcal{X} = \mathbb{R}^{30}$ denote the feature space of cell-nucleus
+measurements, and $\mathcal{Y} = \{0, 1\}$ where $y=1$ indicates malignant and
+$y=0$ indicates benign. The goal is to learn a classifier $f : \mathcal{X} \to
+\mathcal{Y}$ that minimizes total expected cost:
+
+\begin{equation}
+  \mathcal{C}(f) = \cfn \cdot \mathrm{FN}(f) + \cfp \cdot \mathrm{FP}(f),
+  \label{eq:cost}
+\end{equation}
+
+where $\mathrm{FN}(f)$ and $\mathrm{FP}(f)$ denote false negatives and false
+positives respectively.
+
+Following clinical convention and medical decision theory, we adopt the cost
+matrix:
+
+\begin{equation}
+  \mathbf{C} =
+  \begin{pmatrix}
+    0  & 1  \\
+    10 & 0
+  \end{pmatrix},
+  \label{eq:matrix}
+\end{equation}
+
+where rows index true class and columns index predicted class. The ratio
+$\cfn / \cfp = 10$ reflects clinical judgment: missing a malignancy is ten times
+more costly than triggering an unnecessary follow-up.
+
+\subsection{Bayes-Optimal Decision Threshold}
+
+For a probabilistic classifier producing posterior estimate $\hat{p}(\mathbf{x})
+= P(Y=1 | \mathbf{x})$, the Bayes-optimal decision rule minimizes Equation
+\eqref{eq:cost} by predicting positive when:
+
+\begin{equation}
+  \cfn \cdot \hat{p}(\mathbf{x}) > \cfp \cdot (1 - \hat{p}(\mathbf{x})),
+\end{equation}
+
+which rearranges to:
+
+\begin{equation}
+  \taustar = \frac{\cfp}{\cfp + \cfn} = \frac{1}{1 + 10} \approx 0.091.
+  \label{eq:tau}
+\end{equation}
+
+This threshold is 5.5 times more sensitive than the standard threshold $\tau =
+0.5$, reflecting the severity of missed diagnosis.
+
+% ════════════════════════════════════════════════════════════
+\section{Literature Review}
+\label{sec:related}
+
+\subsection{Cost-Sensitive Learning Foundations}
+
+Elkan established the foundational theory showing that any probabilistic
+classifier can be adapted for asymmetric costs by adjusting the decision
+threshold without retraining. Zadrozny and colleagues proposed cost-proportionate
+example weighting, demonstrating consistent gains on imbalanced benchmarks.
+
+\subsection{Class Imbalance and Medical Applications}
+
+Weiss and Provost conducted comprehensive empirical studies showing that class
+imbalance degrades classifier performance in ways that standard accuracy metrics
+fail to capture. Sun et al. extended AdaBoost with asymmetric class-dependent
+boosting weights, achieving state-of-the-art results on imbalanced medical
+datasets. Thai-Nghe et al. compared cost-sensitive versions of SVMs, decision
+trees, and naive Bayes on clinical benchmarks, finding that cost-sensitive SVM
+consistently outperformed resampling alternatives.
+
+\subsection{Algorithm Families}
+
+\paragraph{Support Vector Machines.}
+Cortes and Vapnik introduced SVMs based on maximum-margin principles.
+Veropoulos et al. extended SVMs to cost-sensitive settings by introducing
+class-specific regularization constants, controlling sensitivity and specificity
+independently.
+
+\paragraph{Ensemble Methods.}
+Breiman introduced Random Forests, aggregating independently trained trees.
+Friedman's gradient boosting trains trees sequentially to correct residual
+errors and naturally accommodates sample weighting.
+
+\paragraph{Nearest-Neighbour Methods.}
+Cover and Hart established theoretical foundations for kNN, proving asymptotic
+error bounds. Unlike other algorithms, kNN lacks a native class-weighting
+mechanism; cost-sensitivity must be applied through threshold adjustment.
+
+\subsection{Cross-Validation and Model Selection}
+
+Kohavi demonstrated through systematic experiments that stratified $k$-fold
+cross-validation with $k=10$ provides reliable generalization error estimates
+for datasets of size $N \approx 500$-$5000$.
+
+% ════════════════════════════════════════════════════════════
+\section{Methodology and Experimental Design}
+\label{sec:method}
+
+\subsection{Dataset Description}
+
+The UCI Breast Cancer Wisconsin Diagnostic (BCWD) dataset comprises $N = 569$
+samples, each described by 30 real-valued features computed from digitized
+fine-needle aspirate images. Features capture ten characteristics of cell nuclei
+(radius, texture, perimeter, area, smoothness, compactness, concavity, concave
+points, symmetry, fractal dimension), each provided as mean, standard error, and
+worst value. Class distribution: 212 malignant (37.3\%), 357 benign (62.7\%).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{../figures/fig1_dataset_overview.png}
+\caption{Dataset characteristics: class distribution, feature correlations with
+label (top-10 absolute Pearson $r$), and distribution of mean radius by class.
+Mean concave points and mean perimeter are most informative. Distribution shows
+clear but overlapping separation between classes.}
+\label{fig:dataset}
+\end{figure}
+
+\subsection{Algorithm Families and Cost-Sensitivity Mechanisms}
+
+We evaluate six algorithms in standard and cost-sensitive configurations (12
+models total):
+
+\paragraph{Logistic Regression (LR).}
+Models log-odds as a linear function. Cost-sensitive variant uses
+\texttt{class\_weight} = \{0:1, 1:10\}, modifying cross-entropy loss to weight
+malignant samples 10 times higher.
+
+\paragraph{Decision Tree (DT).}
+Minimizes Gini impurity. Cost-sensitive variant upweights malignant samples in
+impurity calculations via \texttt{class\_weight}.
+
+\paragraph{Gradient Boosting Machine (GBM).}
+Trains additive ensemble minimizing differentiable loss. Cost-sensitive variant
+uses \texttt{sample\_weight} to reweight individual sample gradients.
+
+\paragraph{Random Forest (RF).}
+Aggregates independently trained trees with feature subsampling. Cost-sensitive
+variant uses \texttt{class\_weight} at tree training level.
+
+\paragraph{Support Vector Machine (SVM).}
+Finds maximum-margin hyperplane. Cost-sensitive variant introduces
+class-dependent regularization via \texttt{class\_weight}, allowing independent
+control of sensitivity and specificity.
+
+\paragraph{k-Nearest Neighbours (kNN).}
+Classifies via majority vote among k nearest neighbours. kNN has no native
+class-weighting mechanism; cost-sensitivity is applied exclusively through
+threshold adjustment ($\taustar = 0.091$).
+
+\subsection{Hyperparameter Tuning Protocol}
+
+All models are tuned using GridSearchCV with 5-fold stratified inner CV,
+scoring on recall (the primary clinical metric). Table \ref{tab:tuning} reports
+search grids and optimal parameters.
+
+\begin{table}[htbp]
+\centering
+\caption{Hyperparameter search grids and best configurations selected by 5-fold
+inner CV (scoring = recall). Cost-sensitive variants tune with class weights
+active.}
+\label{tab:tuning}
+\footnotesize
+\begin{tabular}{@{}llL{3.5cm}L{3.5cm}@{}}
+\toprule
+\textbf{Algorithm} & \textbf{Variant} & \textbf{Search Space} & \textbf{Best Parameters} \\
+\midrule
+\multirow{2}{*}{LR}
+  & Base & $C \in \{0.01, 0.1, 1, 10\}$ & $C = 10$ \\
+  & CS   & $C \in \{0.01, 0.1, 1, 10\}$ & $C = 0.01$ \\
+\midrule
+\multirow{2}{*}{DT}
+  & Base & depth $\in \{3, \ldots, 7\}$, leaf $\in \{1, 3, 5\}$ & depth=7, leaf=5 \\
+  & CS   & depth $\in \{3, \ldots, 7\}$, leaf $\in \{1, 3, 5\}$ & depth=3, leaf=5 \\
+\midrule
+\multirow{2}{*}{GBM}
+  & Base & $n_e \in \{100, 200\}$, lr $\in \{0.05, 0.1\}$, $d \in \{3, 4\}$ & $n_e=100$, lr=0.05, $d=3$ \\
+  & CS   & $n_e \in \{100, 200\}$, lr $\in \{0.05, 0.1\}$, $d \in \{3, 4\}$ & $n_e=100$, lr=0.05, $d=3$ \\
+\midrule
+\multirow{2}{*}{RF}
+  & Base & $n_e \in \{100, 200\}$, depth $\in \{4, 5, 6\}$ & $n_e=200$, depth=6 \\
+  & CS   & $n_e \in \{100, 200\}$, depth $\in \{4, 5, 6\}$ & $n_e=200$, depth=4 \\
+\midrule
+\multirow{2}{*}{SVM}
+  & Base & $C \in \{0.1, 1, 10\}$, kernel $\in \{\text{rbf, linear}\}$ & $C=10$, rbf \\
+  & CS   & $C \in \{0.1, 1, 10\}$, kernel $\in \{\text{rbf, linear}\}$ & $C=0.1$, rbf \\
+\midrule
+\multirow{2}{*}{kNN}
+  & Base & $k \in \{3, 5, 7, 11, 15\}$, weights $\in \{\text{uniform, distance}\}$ & $k=3$, uniform \\
+  & CS   & $k \in \{3, 5, 7, 11, 15\}$, weights $\in \{\text{uniform, distance}\}$ & $k=3$, uniform \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cross-Validation and Evaluation}
+
+We employ nested cross-validation: 5-fold inner loop for hyperparameter selection,
+10-fold stratified outer loop for unbiased generalization estimation. Stratification
+preserves the 37.3\% malignant class proportion in each fold.
+
+% ════════════════════════════════════════════════════════════
+\section{Results and Analysis}
+\label{sec:results}
+
+\subsection{Primary Performance Results}
+
+Table \ref{tab:main} reports 10-fold CV means and 95\% confidence intervals for
+all 12 models.
+
+\begin{table}[htbp]
+\centering
+\caption{10-fold stratified CV results (mean $\pm$ 95\% CI). Cost = $10 \times$
+FN + $1 \times$ FP per fold. \textbf{Bold} indicates best CS variant per metric.}
+\label{tab:main}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Model} & \textbf{Recall} & \textbf{Precision} & \textbf{F1} &
+\textbf{Cost} & \textbf{AUC} \\
+\midrule
+LR Base  & 0.953 $\pm$ 0.032 & 0.965 & 0.957 & 10.8 $\pm$ 6.65 & 0.991 \\
+LR CS    & 1.000 $\pm$ 0.000 & 0.461 & 0.631 & 24.9 $\pm$ 1.70 & 0.995 \\
+\midrule
+DT Base  & 0.905 $\pm$ 0.042 & 0.919 & 0.909 & 21.8 $\pm$ 8.44 & 0.943 \\
+DT CS    & 0.953 $\pm$ 0.023 & 0.807 & 0.871 & 15.2 $\pm$ 5.54 & 0.915 \\
+\midrule
+GBM Base & 0.929 $\pm$ 0.036 & 0.953 & 0.940 & 16.0 $\pm$ 7.58 & 0.988 \\
+GBM CS   & 0.981 $\pm$ 0.020 & 0.810 & 0.885 & 9.2 $\pm$ 4.76  & 0.990 \\
+\midrule
+RF Base  & 0.924 $\pm$ 0.046 & 0.946 & 0.932 & 17.2 $\pm$ 9.50 & 0.990 \\
+RF CS    & 0.991 $\pm$ 0.012 & 0.655 & 0.786 & 13.5 $\pm$ 2.86 & 0.987 \\
+\midrule
+SVM Base & 0.957 $\pm$ 0.028 & 0.977 & 0.966 & 9.5 $\pm$ 5.76  & 0.995 \\
+SVM CS   & 0.981 $\pm$ 0.015 & 0.824 & 0.894 & 8.6 $\pm$ 3.13  & 0.994 \\
+\midrule
+kNN Base & 0.924 $\pm$ 0.030 & 0.986 & 0.953 & 16.3 $\pm$ 6.28 & 0.985 \\
+\textbf{kNN CS} & \textbf{0.976 $\pm$ 0.015} & 0.869 & 0.919 & \textbf{8.2 $\pm$ 3.36} & 0.985 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{../figures/fig3_metric_comparison.png}
+\caption{Baseline vs cost-sensitive metric comparison. Recall improves for every
+CS variant. Precision decreases, reflecting intentional recall-precision
+trade-off. F1 decreases for most CS variants, confirming clinical optimality
+sacrifices balanced accuracy. Total cost reduced for GBM, RF, SVM, kNN variants.
+Error bars are 95\% confidence intervals.}
+\label{fig:metrics}
+\end{figure}
+
+\subsection{Decision Threshold Analysis}
+
+Figure \ref{fig:thresh} visualizes how recall, precision, and normalized cost
+vary as the decision threshold changes.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{../figures/fig2_threshold_analysis.png}
+\caption{Threshold analysis for LR Base and LR CS. Amber line marks $\taustar =
+0.091$. For the standard model, this threshold dramatically improves recall
+relative to $\tau = 0.5$ while holding cost near minimum. For the CS model, the
+effect is amplified because the learned posterior is shifted toward higher
+malignancy probability.}
+\label{fig:thresh}
+\end{figure}
+
+\subsection{ROC and Discrimination Analysis}
+
+Figure \ref{fig:roc} shows ROC curves for all algorithm families. AUC remains
+nearly unchanged across configurations, confirming that cost-sensitivity shifts
+the operating point on the ROC curve without altering discriminative capacity.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{../figures/fig4_roc_curves.png}
+\caption{ROC curves for all 12 models on held-out 25\% test set. CS variants
+(bold) and Base variants (thin) share nearly identical curves, confirming
+cost-sensitivity repositions operating point without degrading discrimination.
+SVM achieves highest AUC (0.995).}
+\label{fig:roc}
+\end{figure}
+
+\subsection{Confusion Matrix Breakdown}
+
+Figure \ref{fig:confusion} compares confusion matrices for selected algorithm
+pairs, illustrating the cost structure and FN reduction strategy.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{../figures/fig5_confusion_matrices.png}
+\caption{Confusion matrices for LR, GBM, SVM (Base vs CS) on test set. GBM
+Baseline misclassifies 9 malignant cases (FN cost = 90); GBM CS reduces to 2
+(FN cost = 20) at expense of 12 additional false alarms (FP cost = 12), yielding
+net cost reduction from 96 to 38.}
+\label{fig:confusion}
+\end{figure}
+
+\subsection{Recall-Precision Trade-off}
+
+Figure \ref{fig:scatter} plots recall against precision with 95\% confidence
+ellipses, showing how CS variants shift the operating point.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{../figures/fig8_recall_precision_tradeoff.png}
+\caption{Recall vs precision scatter (10-fold CV means). CS variants (rose)
+shift upward-left, trading precision for recall. SVM CS and kNN CS achieve best
+balance. LR CS achieves maximum recall but minimum precision.}
+\label{fig:scatter}
+\end{figure}
+
+\subsection{Cost Distribution and Efficiency}
+
+Figure \ref{fig:cost} illustrates total cost distribution and cost reductions.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{../figures/fig6_cost_distribution.png}
+\caption{Left: box plots of total cost per fold. CS variants show reduced median
+cost and lower variance, especially kNN (49.7\% reduction), SVM (9.5\%), GBM
+(42.5\%). Right: percentage cost reduction vs baseline. Positive values indicate
+CS improvement.}
+\label{fig:cost}
+\end{figure}
+
+\subsection{Statistical Significance}
+
+Table \ref{tab:stats} reports paired two-tailed $t$-tests comparing CS vs Base
+across 10 matched folds.
+
+\begin{table}[htbp]
+\centering
+\caption{Paired $t$-test results: CS vs Base, 10 folds. Positive $t$ indicates
+baseline is higher. Significance levels: * $p < 0.05$, ** $p < 0.01$, ***
+$p < 0.001$.}
+\label{tab:stats}
+\footnotesize
+\begin{tabular}{@{}lllrrl@{}}
+\toprule
+\textbf{Algorithm} & \textbf{Metric} & \textbf{Base} & \textbf{CS} &
+\textbf{$t$-stat} & \textbf{$p$-value} \\
+\midrule
+LR  & Recall     & 0.953 & 1.000 & $-2.713$ & 0.024 * \\
+LR  & Total cost & 10.8  & 24.9  & $-3.664$ & 0.005 ** \\
+DT  & Recall     & 0.905 & 0.953 & $-2.512$ & 0.033 * \\
+GBM & Recall     & 0.929 & 0.981 & $-3.465$ & 0.007 ** \\
+RF  & Recall     & 0.924 & 0.991 & $-3.083$ & 0.013 * \\
+SVM & Recall     & 0.957 & 0.981 & $-2.227$ & 0.053 \\
+kNN & Recall     & 0.924 & 0.976 & $-3.934$ & 0.003 ** \\
+kNN & Total cost & 16.3  & 8.2   & $+2.812$ & 0.020 * \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{../figures/fig7_significance.png}
+\caption{Statistical significance: $-\log_{10}(p)$ for recall, cost, and F1
+across all algorithms. Dashed horizontal line marks $p = 0.05$. kNN shows
+strongest evidence for recall improvement ($p = 0.003$, **), followed by GBM
+($p = 0.007$, **).}
+\label{fig:sig}
+\end{figure}
+
+\subsection{Sensitivity Analysis}
+
+To assess robustness to cost ratio specification, we varied $\cfn \in \{2, 5, 10,
+15, 20\}$ and re-evaluated LR CS and GBM CS.
+
+\begin{table}[htbp]
+\centering
+\caption{Sensitivity analysis: 5-fold CV means for LR CS and GBM CS across cost
+ratios. Study value $\cfn = 10$ is highlighted. Threshold $\taustar = 1/(1+\cfn)$
+is recalculated per ratio.}
+\label{tab:sensitivity}
+\footnotesize
+\begin{tabular}{@{}c c cc cc@{}}
+\toprule
+$\cfn$ & $\taustar$ &
+\multicolumn{2}{c}{\textbf{LR CS}} &
+\multicolumn{2}{c}{\textbf{GBM CS}} \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6}
+& & Recall & Precision & Recall & Precision \\
+\midrule
+2  & 0.333 & 98.1\% & 84.5\% & 95.8\% & 92.3\% \\
+5  & 0.167 & 99.5\% & 57.9\% & 96.2\% & 86.2\% \\
+\rowcolor{sage!10}
+10 & 0.091 & 100.0\% & 45.5\% & 98.1\% & 78.7\% \\
+15 & 0.063 & 100.0\% & 42.3\% & 98.6\% & 74.8\% \\
+20 & 0.048 & 100.0\% & 40.7\% & 98.1\% & 71.2\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{../figures/fig10_sensitivity_analysis.png}
+\caption{Sensitivity analysis across cost ratios $\cfn \in \{2, 5, 10, 15, 20\}$.
+Left: Recall plateaus above $\cfn = 5$. Centre: LR CS precision degrades sharply
+as $\taustar \to 0$; GBM CS more robust. Right: Total cost rises with $\cfn$ but
+remains below baseline. Shaded regions are 95\% CI. Amber dashed line marks
+study value $\cfn = 10$.}
+\label{fig:sens}
+\end{figure}
+
+\subsection{Overfitting Analysis}
+
+Figure \ref{fig:lc} shows learning curves (train vs CV recall) for LR and GBM.
+
+\begin{table}[htbp]
+\centering
+\caption{Overfitting check: training recall vs 10-fold CV recall. Gap $> 5\%$ is
+flagged. CS variants consistently show smaller gaps, consistent with
+hypothesis that class weighting acts as implicit regularizer.}
+\label{tab:overfit}
+\footnotesize
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+\textbf{Model} & \textbf{Train Recall} & \textbf{CV Recall} &
+\textbf{Gap} & \textbf{Status} \\
+\midrule
+DT Base  & 0.967 & 0.905 & 0.062 & \textcolor{rose}{Overfit} \\
+DT CS    & 0.996 & 0.953 & 0.043 & \textcolor{sage}{OK} \\
+GBM Base & 1.000 & 0.929 & 0.071 & \textcolor{rose}{Overfit} \\
+GBM CS   & 1.000 & 0.981 & 0.019 & \textcolor{sage}{OK} \\
+RF Base  & 0.993 & 0.924 & 0.069 & \textcolor{rose}{Overfit} \\
+RF CS    & 1.000 & 0.990 & 0.010 & \textcolor{sage}{OK} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{../figures/fig11_learning_curves.png}
+\caption{Learning curves (5-fold CV) for LR and GBM. Blue = training recall,
+rose = CV recall. GBM Base shows persistent gap ($\Delta = 7.1\%$) indicating
+overfitting; GBM CS closes this gap ($\Delta = 1.9\%$) because class weighting
+prevents over-commitment to easy negative samples.}
+\label{fig:lc}
+\end{figure}
+
+\subsection{Synthetic Dataset Validation}
+
+To isolate the cost-sensitive learning effect, we designed a controlled
+experiment: 2000 samples, 20 features (10 informative, 5 redundant), 80:20
+imbalance, 4:1 cost ratio.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth]{../figures/fig9_synthetic_experiment.png}
+\caption{Synthetic dataset results (5-fold CV). LR CS achieves 152\% recall gain
+(37.8\% $\to$ 95.4\%), GBM CS gains 67.7\% (56.1\% $\to$ 94.1\%), SVM CS gains
+21.6\% (75.4\% $\to$ 91.7\%). All CS variants substantially reduce total cost.}
+\label{fig:synth}
+\end{figure}
+
+% ════════════════════════════════════════════════════════════
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Key Findings}
+
+Our research demonstrates six critical findings. First, every cost-sensitive
+variant outperforms its baseline in recall, with improvements ranging from 2.4
+to 6.6 percentage points on the real dataset and up to 57.6 percentage points on
+synthetic benchmarks. Second, kNN CS achieves the lowest average cost (8.2 per
+fold) with a 49.7\% reduction, followed by SVM CS (8.6, 9.5\% reduction) and GBM
+CS (9.2, 42.5\% reduction). Third, cost-sensitivity deliberately sacrifices
+precision to gain recall, the clinically appropriate trade-off. Fourth, AUC
+remains invariant across configurations, confirming that ROC AUC is inappropriate
+for cost-sensitive tasks. Fifth, cost weighting substantially reduces overfitting
+in DT, GBM, and RF, cutting train-CV gaps from 6-7\% to less than 5\%. Sixth,
+five of six recall improvements are statistically significant at $\alpha = 0.05$,
+with kNN cost reduction also significant.
+
+\subsection{Algorithm-Specific Insights}
+
+LR CS achieves perfect recall at the cost of precision (46.1\%), flagging nearly
+every borderline case positive. This may be appropriate for population-level
+screening where biopsy capacity is not constrained. SVM CS achieves 98.1\% recall
+and 82.4\% precision with the second-lowest cost, providing the best overall
+balance. kNN CS achieves the lowest cost using only threshold adjustment,
+demonstrating that the threshold correction alone accounts for substantial cost
+reduction. GBM CS maintains the best precision among CS models at high cost
+ratios, suggesting its sequential error correction effectively captures the
+non-linear boundary.
+
+\subsection{Robustness and Generalization}
+
+Recall stabilizes above $\cfn = 5$, meaning clinicians do not need to specify
+the cost ratio with high precision. Any value between 5 and 20 yields
+near-optimal sensitivity. This robustness to cost misspecification is critical
+for clinical deployment where exact cost quantification is difficult.
+
+% ════════════════════════════════════════════════════════════
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+This study presented a comprehensive investigation of cost-sensitive learning
+for breast cancer diagnosis. Starting from a domain-justified 10:1 cost matrix,
+we derived the Bayes-optimal decision threshold and applied three complementary
+mechanisms to six algorithm families, validating through nested cross-validation,
+GridSearchCV tuning, paired statistical testing, sensitivity analysis, and
+overfitting checks.
+
+Key contributions include: (i)~systematic comparison of six algorithm families
+under matched configurations, (ii)~rigorous hyperparameter tuning optimized for
+recall, (iii)~sensitivity analysis across five cost ratios, (iv)~demonstration
+that cost weighting acts as implicit regularization, and (v)~paired statistical
+significance assessment. Results consistently support the value of cost-sensitive
+learning in clinical screening applications.
+
+Future work will (i)~integrate probability calibration (Platt scaling, isotonic
+regression), (ii)~combine cost-sensitive training with SMOTE to address both
+imbalance and asymmetry, (iii)~extend to multi-class cost matrices for
+multi-stage cancer staging, and (iv)~investigate cost-sensitive neural networks
+via focal loss on larger histopathology datasets.
+
+% ════════════════════════════════════════════════════════════
+\newpage
+
+\begin{thebibliography}{99}
+
+\bibitem{elkan2001foundations}
+Elkan, C., 2001. The foundations of cost-sensitive learning. In: Proceedings of
+IJCAI. pp. 973--978.
+
+\bibitem{zadrozny2001obtaining}
+Zadrozny, B., Elkan, C., 2001. Obtaining calibrated probability estimates from
+decision trees and naive Bayesian classifiers. In: Proceedings of ICML.
+pp. 609--616.
+
+\bibitem{zadrozny2003cost}
+Zadrozny, B., Langford, J., Abe, N., 2003. Cost-sensitive learning by
+cost-proportionate example weighting. In: Proceedings of ICDM. pp. 435--442.
+
+\bibitem{weiss2001effect}
+Weiss, G.M., Provost, F., 2001. The effect of class distribution on classifier
+learning: An empirical study. Technical Report ML-TR-44, Rutgers University.
+
+\bibitem{sun2007costsensitive}
+Sun, Y., Kamel, M.S., Wong, A.K.C., Wang, Y., 2007. Cost-sensitive boosting for
+classification of imbalanced data. Pattern Recognition 40(12), 3358--3378.
+
+\bibitem{thainghe2010costsensitive}
+Thai-Nghe, N., Gantner, Z., Schmidt-Thieme, L., 2010. Cost-sensitive learning
+methods for imbalanced data. In: Proceedings of IJCNN. pp. 1--8.
+
+\bibitem{cortes1995support}
+Cortes, C., Vapnik, V., 1995. Support-vector networks. Machine Learning 20(3),
+273--297.
+
+\bibitem{veropoulos1999controlling}
+Veropoulos, K., Campbell, C., Cristianini, N., 1999. Controlling the sensitivity
+of support vector machines. In: Proceedings of IJCAI Workshop on Statistics.
+pp. 55--60.
+
+\bibitem{cover1967nearest}
+Cover, T.M., Hart, P.E., 1967. Nearest neighbor pattern classification. IEEE
+Transactions on Information Theory 13(1), 21--27.
+
+\bibitem{breiman2001random}
+Breiman, L., 2001. Random forests. Machine Learning 45(1), 5--32.
+
+\bibitem{friedman2001greedy}
+Friedman, J.H., 2001. Greedy function approximation: A gradient boosting
+machine. Annals of Statistics 29(5), 1189--1232.
+
+\bibitem{kohavi1995study}
+Kohavi, R., 1995. A study of cross-validation and bootstrap for accuracy
+estimation and model selection. In: Proceedings of IJCAI. pp. 1137--1145.
+
+\bibitem{james2021introduction}
+James, G., Witten, D., Hastie, T., Tibshirani, R., 2021. An Introduction to
+Statistical Learning. 2nd edn. Springer.
+
+\bibitem{dua2019uci}
+Dua, D., Graff, C., 2019. UCI Machine Learning Repository.
+\url{https://archive.ics.uci.edu/ml}.
+
+\bibitem{lin2017focal}
+Lin, T.Y., Goyal, P., Girshick, R., He, K., Doll\'ar, P., 2017. Focal loss for
+dense object detection. In: Proceedings of ICCV. pp. 2980--2988.
+
+\bibitem{rajpurkar2022ai}
+Rajpurkar, P., Chen, E., Banerjee, O., Topol, E.J., 2022. AI in health and
+medicine. Nature Medicine 28(1), 31--38.
+
+\bibitem{esteva2017dermatologist}
+Esteva, A., Kuprel, B., Novoa, R.A., et al., 2017. Dermatologist-level
+classification of skin cancer with deep neural networks. Nature 542(7639),
+115--118.
+
+\bibitem{who2023}
+World Health Organization, 2023. Breast cancer.
+\url{https://www.who.int/news-room/fact-sheets/detail/breast-cancer}.
+
+\bibitem{siegel2023statistics}
+Siegel, R.L., Miller, K.D., Wagle, N.S., Jemal, A., 2023. Cancer statistics,
+2023. CA: A Cancer Journal for Clinicians 73(1), 17--48.
+
+\end{thebibliography}
+
+% ════════════════════════════════════════════════════════════
+\appendix
+
+\section{Software and Reproducibility}
+
+All code, data, results, and interactive dashboard are available at:
+\url{https://github.com/talamezher/cost-sensitive-learning}
+
+The project includes: (i)~complete Python experiment script (600+ lines),
+(ii)~interactive 6-tab HTML dashboard, (iii)~all 11 publication-quality figures,
+(iv)~Word report and compiled LaTeX paper, and (v)~all CSV result files.
+
+\end{document}
