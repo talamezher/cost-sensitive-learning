@@ -73,7 +73,9 @@ cost-sensitive-learning/
 │   ├── hyperparameters.csv
 │   └── sensitivity_analysis.csv
 ├── paper/
-│   └── cost_sensitive_learning.docx  ← 15+ references, SVM theory, all sections
+│   └── cost_sensitive_learning.docx  
+│   └── research_paper.pdf
+│   └── research_paper.tex
 ├── requirements.txt
 ├── LICENSE
 └── README.md
