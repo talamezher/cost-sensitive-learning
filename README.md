@@ -94,6 +94,6 @@ cd code && python cost_sensitive_learning.py
 ---
 
 
-##**Authors:** Tala Mezher, Fida Karam, Moustapha Zeineddine · [github.com/talamezher](https://github.com/talamezher) · May 2026
+**Authors:** Tala Mezher, Fida Karam, Moustapha Zeineddine · [github.com/talamezher](https://github.com/talamezher) · May 2026
 
 
