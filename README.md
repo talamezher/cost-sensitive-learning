@@ -74,10 +74,8 @@ cost-sensitive-learning/
 │   ├── hyperparameters.csv
 │   └── sensitivity_analysis.csv
 ├── paper/
-│   ├── cost_sensitive_learning.docx
-│   ├── cost_sensitive_learning.tex
-│   ├── research_paper.pdf
-│   └── research_paper.tex
+│   ├── medical_diagnosis.docx
+│   └── medical_diagnosis.tex
 
 ├── requirements.txt
 ├── LICENSE
