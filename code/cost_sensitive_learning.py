@@ -3,13 +3,25 @@
 COST-SENSITIVE LEARNING FOR MEDICAL DIAGNOSIS  — COMPLETE STUDY
 Breast Cancer Wisconsin Diagnostic Dataset (UCI)
 =============================================================================
-Authors : Tala Mezher, Fida Karam, Moustapha Zeineddine  (Applied Machine Learning)
+Paper   : "Cost-Sensitive Learning for Medical Diagnosis: Asymmetric
+          Misclassification Costs in Breast Cancer Detection", ICMLDE 2026
+Authors : Tala Mezher, Fida Karam, Moustapha Zeineddine, Seifedine Kadry
+          Lebanese American University
 Dataset : UCI Breast Cancer Wisconsin Diagnostic — sklearn built-in
 Task    : Binary classification  Malignant(1) vs Benign(0)
           FN (missed cancer) cost >> FP (unnecessary follow-up) cost
 
-Rubric compliance
------------------
+Usage
+-----
+    pip install -r requirements.txt
+    python code/cost_sensitive_learning.py
+
+Runtime is about 1-2 minutes on a laptop CPU. Results are written to data/
+and figures/. With the pinned versions in requirements.txt the CSV files
+reproduce the numbers reported in the paper exactly.
+
+What the script covers
+----------------------
 ✓ >= 6 algorithms  : LR, DT, GBM, RF, SVM, kNN
 ✓ Hyperparameter tuning : GridSearchCV (5-fold inner CV)
 ✓ Cross-validation      : 10-fold stratified outer CV
@@ -52,8 +64,11 @@ COST_FN  = 10
 COST_FP  = 1
 TAU_STAR = COST_FP / (COST_FP + COST_FN)   # 0.0909
 
-FIG_DIR = "../figures"
-DAT_DIR = "../data"
+# Output folders are resolved relative to the repository root, so the script
+# works no matter which directory it is launched from.
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FIG_DIR  = os.path.join(ROOT_DIR, "figures")
+DAT_DIR  = os.path.join(ROOT_DIR, "data")
 os.makedirs(FIG_DIR, exist_ok=True)
 os.makedirs(DAT_DIR, exist_ok=True)
 
@@ -540,7 +555,7 @@ def make_all_figures(X,y,df,tuned,results,summary,sig_df,results_sens,results_sy
 # =============================================================================
 def main():
     print("\n"+"="*65)
-    print("  COST-SENSITIVE LEARNING — COMPLETE STUDY  (A+ target)")
+    print("  COST-SENSITIVE LEARNING — COMPLETE STUDY")
     print("="*65)
 
     X,y,feat_names,df = load_data()
@@ -572,8 +587,8 @@ def main():
         flag="⚠ overfit" if tr-cv>0.05 else "✓ ok"
         print(f"    {name:<12} train={tr:.3f} CV={cv:.3f} gap={tr-cv:.3f} {flag}")
 
-    print("\n  ✓ All figures → ../figures/")
-    print("  ✓ All CSVs   → ../data/")
+    print(f"\n  ✓ All figures → {FIG_DIR}")
+    print(f"  ✓ All CSVs   → {DAT_DIR}")
     print("="*65)
     return results, summary, sig_df, results_sens, results_syn
 
