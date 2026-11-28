@@ -1,0 +1,10 @@
+# Exact versions verified to reproduce every number in data/*.csv and in the paper.
+# Python 3.11 or newer is required (scikit-learn 1.8).
+# Note: other scikit-learn versions run fine but give slightly different
+# Gradient Boosting / Random Forest results because of internal changes.
+scikit-learn==1.8.0
+numpy==2.5.5
+pandas==3.1.1
+scipy==1.18.1
+matplotlib==3.11.2
+seaborn==0.13.2

@@ -173,9 +173,9 @@ footer a:hover{text-decoration:underline}
 <header class="hdr">
   <div class="hdr-top">
     <div>
-      <div class="study-lbl">Applied Machine Learning · Masters Research Project</div>
+      <div class="study-lbl">ICMLDE 2026 · Lebanese American University</div>
       <h1>Cost-Sensitive Learning<br>for <em>Medical Diagnosis</em></h1>
-      <p class="hdr-desc">Rigorous study of asymmetric misclassification costs in breast cancer detection. 6 algorithms compared under standard and cost-sensitive configurations, validated with GridSearchCV tuning, 10-fold CV, sensitivity analysis, and paired statistical tests.</p>
+      <p class="hdr-desc">Interactive results for the paper <em>Cost-Sensitive Learning for Medical Diagnosis: Asymmetric Misclassification Costs in Breast Cancer Detection</em> (Mezher, Karam, Zeineddine, Kadry). Six algorithm families compared in baseline and cost-sensitive configurations with GridSearchCV tuning, 10-fold stratified CV, a cost-ratio sweep and paired t-tests.</p>
     </div>
     <div class="hdr-meta">
       <div class="mchip"><span class="cdot d-rose"></span>C<sub>FN</sub> = 10 &nbsp; missed cancer</div>
@@ -189,23 +189,23 @@ footer a:hover{text-decoration:underline}
 <!-- KPI -->
 <div class="kpi-row">
   <div class="kpi kpi-rose">
-    <div class="kpi-lbl">Best recall (kNN CS)</div>
-    <div class="kpi-val">97.6%</div>
-    <div class="kpi-note"><strong>+5.2pp</strong> vs baseline · p = 0.003</div>
+    <div class="kpi-lbl">Largest recall gain (RF CS)</div>
+    <div class="kpi-val">99.1%</div>
+    <div class="kpi-note"><strong>+6.65pp</strong> vs baseline · p = 0.013</div>
   </div>
   <div class="kpi kpi-sage">
-    <div class="kpi-lbl">Cost reduction (kNN)</div>
-    <div class="kpi-val">49.7%</div>
+    <div class="kpi-lbl">Lowest cost · kNN CS (−49.7%)</div>
+    <div class="kpi-val">8.2</div>
     <div class="kpi-note">Avg. cost: <strong>16.3 → 8.2</strong> per fold</div>
   </div>
   <div class="kpi kpi-navy">
     <div class="kpi-lbl">Optimal threshold τ*</div>
     <div class="kpi-val">0.091</div>
-    <div class="kpi-note">5.5× more sensitive than 0.50</div>
+    <div class="kpi-note">5.5× lower than the default 0.50</div>
   </div>
   <div class="kpi kpi-amber">
     <div class="kpi-lbl">Synthetic recall gain</div>
-    <div class="kpi-val">+152%</div>
+    <div class="kpi-val">+57.6 pp</div>
     <div class="kpi-note">LR: 37.8% → 95.4% (80:20 imbalance)</div>
   </div>
 </div>
@@ -246,7 +246,7 @@ footer a:hover{text-decoration:underline}
   </div>
   <div class="card mb">
     <div class="card-title">Recall vs precision trade-off</div>
-    <div class="card-sub">Cost-sensitive models shift upper-left — higher sensitivity, lower precision. This is the clinically intended behaviour: prioritise catching all cancers.</div>
+    <div class="card-sub">Cost-sensitive models shift right and down: higher recall, lower precision. Whether that trade is acceptable depends on the clinical setting and the cost matrix.</div>
     <div class="legend">
       <div class="leg"><div class="leg-sq" style="background:var(--navy-m);border-radius:50%"></div>Baseline</div>
       <div class="leg"><div class="leg-sq" style="background:var(--rose);border-radius:50%"></div>Cost-sensitive</div>
@@ -273,7 +273,7 @@ footer a:hover{text-decoration:underline}
 <div id="panel-threshold" class="panel">
   <div class="card mb">
     <div class="card-title">Interactive decision threshold explorer</div>
-    <div class="card-sub">Drag to see how recall, precision, and total expected cost respond to the classification threshold in real time</div>
+    <div class="card-sub">Illustrative curves (stylised, not fitted to the data): drag to see how recall, precision and expected cost respond to the threshold</div>
     <div class="thresh-ctrl">
       <label>Decision threshold τ</label>
       <input type="range" min="1" max="99" value="50" id="tSlider" oninput="updThresh(this.value)">
@@ -296,8 +296,8 @@ footer a:hover{text-decoration:underline}
       &nbsp;&nbsp;⟹&nbsp; τ* = <span class="cn">1</span> / (<span class="cn">1</span> + <span class="ca">10</span>) = <span class="cs">0.0909</span>
     </div>
     <div class="formula-pair">
-      <div class="formula std"><div class="f-lbl">Standard threshold</div><div class="f-num">τ = 0.500</div><div class="f-note">Assumes equal cost of errors. Optimal only when C<sub>FN</sub> = C<sub>FP</sub>. Inappropriate for clinical screening.</div></div>
-      <div class="formula opt"><div class="f-lbl">Cost-optimal threshold</div><div class="f-num">τ* = 0.091</div><div class="f-note">Flag malignant when P(cancer|x) > 9.1%. Reflects the 10:1 cost asymmetry directly from the cost matrix.</div></div>
+      <div class="formula std"><div class="f-lbl">Standard threshold</div><div class="f-num">τ = 0.500</div><div class="f-note">Assumes equal cost of errors. Optimal only when C<sub>FN</sub> = C<sub>FP</sub>. Not cost-optimal when errors have unequal costs.</div></div>
+      <div class="formula opt"><div class="f-lbl">Cost-optimal threshold</div><div class="f-num">τ* = 0.091</div><div class="f-note">Flag malignant when P(cancer|x) ≥ 9.1%. Valid for unweighted posterior probabilities; class-weighted models already shift the probability scale.</div></div>
     </div>
   </div>
 </div>
@@ -351,17 +351,17 @@ footer a:hover{text-decoration:underline}
   <div class="g2 mb">
     <div class="card">
       <div class="card-title">GBM Baseline — threshold 0.50</div>
-      <div class="card-sub">Standard classifier · Red cell = patients with cancer sent home</div>
+      <div class="card-sub">Single stratified 75/25 split (seed 42) · Red cell = missed cancers</div>
       <div style="margin-top:12px">
         <div class="cm-outer" style="margin-bottom:5px"><div></div><div class="cm-head">Pred Benign</div><div class="cm-head">Pred Malignant</div></div>
         <div class="cm-outer" style="margin-bottom:7px"><div class="cm-row-lbl">True Benign</div>
-          <div class="cm-cell c-tn"><div class="cc-tag">TN ✓</div><div class="cc-n">83</div><div class="cc-c">cost = 0</div></div>
-          <div class="cm-cell c-fp"><div class="cc-tag">FP</div><div class="cc-n">6</div><div class="cc-c">cost = 6</div></div></div>
+          <div class="cm-cell c-tn"><div class="cc-tag">TN ✓</div><div class="cc-n">90</div><div class="cc-c">cost = 0</div></div>
+          <div class="cm-cell c-fp"><div class="cc-tag">FP</div><div class="cc-n">0</div><div class="cc-c">cost = 0</div></div></div>
         <div class="cm-outer"><div class="cm-row-lbl">True Malignant</div>
-          <div class="cm-cell c-fn-b"><div class="cc-tag">FN !</div><div class="cc-n">9</div><div class="cc-c">cost = 90</div></div>
-          <div class="cm-cell c-tp"><div class="cc-tag">TP ✓</div><div class="cc-n">44</div><div class="cc-c">cost = 0</div></div></div>
+          <div class="cm-cell c-fn-b"><div class="cc-tag">FN !</div><div class="cc-n">5</div><div class="cc-c">cost = 50</div></div>
+          <div class="cm-cell c-tp"><div class="cc-tag">TP ✓</div><div class="cc-n">48</div><div class="cc-c">cost = 0</div></div></div>
       </div>
-      <div class="verdict v-bad"><div class="v-icon">⚠</div><div><strong>Total cost: 9×10 + 6×1 = 96</strong><br>9 cancer patients incorrectly cleared.</div></div>
+      <div class="verdict v-bad"><div class="v-icon">⚠</div><div><strong>Total cost: 5×10 + 0×1 = 50</strong><br>5 cancer patients incorrectly cleared.</div></div>
     </div>
     <div class="card">
       <div class="card-title">GBM Cost-Sensitive — threshold 0.091</div>
@@ -369,18 +369,18 @@ footer a:hover{text-decoration:underline}
       <div style="margin-top:12px">
         <div class="cm-outer" style="margin-bottom:5px"><div></div><div class="cm-head">Pred Benign</div><div class="cm-head">Pred Malignant</div></div>
         <div class="cm-outer" style="margin-bottom:7px"><div class="cm-row-lbl">True Benign</div>
-          <div class="cm-cell c-tn"><div class="cc-tag">TN ✓</div><div class="cc-n">71</div><div class="cc-c">cost = 0</div></div>
-          <div class="cm-cell c-fp"><div class="cc-tag">FP</div><div class="cc-n">18</div><div class="cc-c">cost = 18</div></div></div>
+          <div class="cm-cell c-tn"><div class="cc-tag">TN ✓</div><div class="cc-n">80</div><div class="cc-c">cost = 0</div></div>
+          <div class="cm-cell c-fp"><div class="cc-tag">FP</div><div class="cc-n">10</div><div class="cc-c">cost = 10</div></div></div>
         <div class="cm-outer"><div class="cm-row-lbl">True Malignant</div>
-          <div class="cm-cell c-fn-g"><div class="cc-tag">FN</div><div class="cc-n">2</div><div class="cc-c">cost = 20</div></div>
-          <div class="cm-cell c-tp"><div class="cc-tag">TP ✓</div><div class="cc-n">51</div><div class="cc-c">cost = 0</div></div></div>
+          <div class="cm-cell c-fn-g"><div class="cc-tag">FN</div><div class="cc-n">1</div><div class="cc-c">cost = 10</div></div>
+          <div class="cm-cell c-tp"><div class="cc-tag">TP ✓</div><div class="cc-n">52</div><div class="cc-c">cost = 0</div></div></div>
       </div>
-      <div class="verdict v-good"><div class="v-icon">✓</div><div><strong>Total cost: 2×10 + 18×1 = 38</strong><br>Only 2 missed cancers — 60% cost reduction.</div></div>
+      <div class="verdict v-good"><div class="v-icon">✓</div><div><strong>Total cost: 1×10 + 10×1 = 20</strong><br>1 missed cancer — 60% cost reduction on this split.</div></div>
     </div>
   </div>
   <div class="card">
     <div class="card-title">Cost composition — FN vs FP contribution</div>
-    <div class="card-sub">In the baseline, 94% of total cost comes from missed cancers. CS redistributes cost toward manageable false alarms that are medically recoverable.</div>
+    <div class="card-sub">In the baseline, all of the cost comes from missed cancers. The cost-sensitive model trades 4 fewer misses for 10 extra false alarms.</div>
     <div class="legend" style="margin-top:6px">
       <div class="leg"><div class="leg-sq" style="background:var(--rose-l);border:1px solid var(--rose-m)"></div>FN cost — missed malignancy (C = 10)</div>
       <div class="leg"><div class="leg-sq" style="background:var(--amber-l);border:1px solid var(--amber-m)"></div>FP cost — false alarm (C = 1)</div>
@@ -418,9 +418,9 @@ footer a:hover{text-decoration:underline}
       <tbody id="sensTbody"></tbody>
     </table></div>
     <div class="ins-list" style="margin-top:14px">
-      <div class="ins ins-sage">Recall is robust: both models achieve >95% recall across all cost ratios C<sub>FN</sub> ≥ 5. The cost-sensitive approach is not brittle to cost specification errors.</div>
-      <div class="ins ins-amber">Precision degrades sharply for LR CS at high ratios (τ*→0), generating many false alarms. GBM CS maintains better precision due to probabilistic calibration.</div>
-      <div class="ins ins-navy">The study value C<sub>FN</sub> = 10 sits in the plateau of the recall curve — a principled, stable operating point where recall is near-maximised without extreme precision loss.</div>
+      <div class="ins ins-sage">Recall stays above 95% for both models across all cost ratios C<sub>FN</sub> ≥ 2 in this sweep.</div>
+      <div class="ins ins-amber">Precision degrades sharply for LR CS at high ratios (τ*→0), generating many false alarms. GBM CS loses precision more gradually.</div>
+      <div class="ins ins-navy">C<sub>FN</sub> = 10 is an assumed experimental ratio, not a clinically calibrated value; this sweep shows how the trade-off moves around it.</div>
     </div>
   </div>
 </div>
@@ -459,7 +459,7 @@ footer a:hover{text-decoration:underline}
 </div>
 
 <footer>
-  <span>Applied Machine Learning · May 2026 · UCI Breast Cancer Wisconsin Dataset</span>
+  <span>ICMLDE 2026 · Mezher, Karam, Zeineddine, Kadry · UCI Breast Cancer Wisconsin (Diagnostic)</span>
   <a href="https://github.com/talamezher/cost-sensitive-learning" target="_blank">github.com/talamezher/cost-sensitive-learning ↗</a>
 </footer>
 </div>
@@ -479,7 +479,7 @@ const D={
 };
 const STATS=[
   {a:'Logistic Reg.',m:'Recall',    t:-2.713,p:0.0239,d:'CS ↑'},
-  {a:'Logistic Reg.',m:'Total cost',t:-3.664,p:0.0052,d:'CS ↓'},
+  {a:'Logistic Reg.',m:'Total cost',t:-3.664,p:0.0052,d:'CS ↑'},
   {a:'Logistic Reg.',m:'F1',        t:22.067,p:0.0000,d:'Base ↑'},
   {a:'Decision Tree',m:'Recall',    t:-2.512,p:0.0332,d:'CS ↑'},
   {a:'Decision Tree',m:'Total cost',t:1.627, p:0.1381,d:'CS ↓'},
@@ -644,8 +644,8 @@ function buildAlgos(){
 
 function buildConfusion(){
   new Chart(document.getElementById('cBreak'),{type:'bar',data:{labels:['GBM Baseline','GBM CS'],datasets:[
-    {label:'FN cost',data:[90,20],backgroundColor:ROL,borderColor:RO,borderWidth:1,borderRadius:0,stack:'s'},
-    {label:'FP cost',data:[6,18],backgroundColor:AML,borderColor:AM,borderWidth:1,borderRadius:5,stack:'s'},
+    {label:'FN cost',data:[50,10],backgroundColor:ROL,borderColor:RO,borderWidth:1,borderRadius:0,stack:'s'},
+    {label:'FP cost',data:[0,10],backgroundColor:AML,borderColor:AM,borderWidth:1,borderRadius:5,stack:'s'},
   ]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:550},plugins:{legend:{display:false}},scales:{x:{stacked:true,grid:{display:false},ticks:{color:TK,font:{size:11.5,family:'Fira Code'}}},y:{stacked:true,grid:{color:GR},ticks:{color:TK,font:{size:10.5,family:'Fira Code'}}}}}});
 }
 
