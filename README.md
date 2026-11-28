@@ -1,101 +1,120 @@
 # Cost-Sensitive Learning for Medical Diagnosis
-### Applied Machine Learning 
+### Asymmetric Misclassification Costs in Breast Cancer Detection
 
-[![Python](https://img.shields.io/badge/Python-3.9%2B-blue)](https://python.org)
-[![sklearn](https://img.shields.io/badge/scikit--learn-1.3%2B-orange)](https://scikit-learn.org)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-blue)](https://python.org)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.8.0-orange)](https://scikit-learn.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-> **Live dashboard:**
-You can access the interactive dashboard here: [Dashboard Link](https://talamezher.github.io/cost-sensitive-learning/) open in any browser, no server needed.
->
-> 
+Code, data, results and figures for the paper presented at the
+**5th International Conference on Machine Learning and Data Engineering (ICMLDE 2026)**.
 
+**Authors:** Tala Mezher, Fida Karam, Moustapha Zeineddine, Seifedine Kadry
+Department of Computer Science and Mathematics, Lebanese American University, Beirut, Lebanon
 
+- 📄 **Paper:** [PDF](paper/Mezher_et_al_ICMLDE2026_Cost_Sensitive_Learning.pdf) · [DOCX](paper/Mezher_et_al_ICMLDE2026_Cost_Sensitive_Learning.docx)
+- 📊 **Interactive dashboard:** <https://talamezher.github.io/cost-sensitive-learning/> (source: [`index.html`](index.html), opens in any browser, no server needed)
 
-## Project overview
+---
 
-This project studies **cost-sensitive learning** for breast cancer diagnosis using the UCI Breast Cancer Wisconsin Diagnostic Dataset (n = 569, 30 features). Standard classifiers optimise for accuracy — an inappropriate objective when misclassification costs are asymmetric. A missed malignancy (false negative, C_FN = 10) is far more costly than an unnecessary biopsy (false positive, C_FP = 1).
+## Overview
 
-### Rubric compliance
+Standard classifiers treat a missed cancer (false negative) and a false alarm (false positive) as equally bad.
+This project compares **six algorithm families** (logistic regression, decision tree, gradient boosting,
+random forest, SVM and k-nearest neighbours) in **baseline** and **cost-sensitive** configurations on the
+UCI Breast Cancer Wisconsin Diagnostic dataset (569 samples, 30 features, 212 malignant / 357 benign).
 
-| Criterion | Evidence |
+| Setting | Value |
 |---|---|
-| Problem definition | Clinical motivation, research gap identified |
-| Literature review | 17 references, bias-variance + SVM theory, regularisation |
-| Methodology (≥ 3 algorithms, SVM, kNN, LR) | 6 algorithms: LR, DT, GBM, RF, SVM, kNN |
-| Hyperparameter tuning | GridSearchCV, 5-fold inner CV, scoring = recall |
-| Cross-validation | 10-fold stratified outer CV |
-| Statistical tests | Paired t-tests + 95% CI for all models/metrics |
-| Sensitivity analysis | C_FN sweep {2,5,10,15,20} |
-| Overfitting check | Learning curves, train vs CV recall gap |
-| Synthetic experiment | 80:20 imbalance, 4:1 cost ratio |
-| Multiple metrics | Recall, Precision, F1, AUC, Total Cost |
+| Cost of a false negative, C_FN | 10 |
+| Cost of a false positive, C_FP | 1 |
+| Bayes cost-optimal threshold | τ* = C_FP / (C_FP + C_FN) = 1/11 ≈ 0.091 |
+| Baseline threshold | 0.50 |
+| Cost-sensitive mechanism | `class_weight={0:1, 1:10}` (LR, DT, RF, SVM), sample weights (GBM), threshold shift only (kNN) |
+| Evaluation | 10-fold stratified CV, GridSearchCV (5-fold inner CV, scoring = recall) |
+| Statistics | Paired t-tests (α = 0.05), nominal 95% CIs |
+| Extra experiments | Synthetic 80:20 dataset (4:1 cost ratio), cost-ratio sweep C_FN ∈ {2, 5, 10, 15, 20} |
 
----
+## Key results (10-fold stratified CV)
 
-## Key results (10-fold CV, GridSearchCV-tuned)
-
-| Model | Recall | Cost | Reduction |
+| Model | Recall (base → CS) | Mean cost per fold (base → CS) | Change in cost |
 |---|---|---|---|
-| kNN CS | 97.6% | 8.2 | **49.7%** |
-| SVM CS | 98.1% | 8.6 | 9.5% |
-| GBM CS | 98.1% | 9.2 | 42.5% |
-| LR CS  | 100.0% | 24.9 | — |
+| Logistic Regression | 0.9528 → **1.0000** | 10.8 → 24.9 | +130.6% |
+| Decision Tree | 0.9054 → 0.9526 | 21.8 → 15.2 | −30.3% |
+| Gradient Boosting | 0.9290 → 0.9810 | 16.0 → 9.2 | −42.5% |
+| Random Forest | 0.9240 → 0.9905 | 17.2 → 13.5 | −21.5% |
+| SVM | 0.9574 → 0.9810 | 9.5 → 8.6 | −9.5% |
+| kNN | 0.9242 → 0.9762 | 16.3 → **8.2** | **−49.7%** |
 
-Optimal threshold: **τ* = C_FP / (C_FP + C_FN) = 1/11 ≈ 0.091**
+- Recall goes up for all six cost-sensitive models; mean cost goes down for five of six.
+- Logistic regression reaches perfect recall but its cost more than doubles (precision falls to 0.46). Higher sensitivity does not automatically mean lower cost.
+- On the synthetic dataset, LR recall rises from 0.378 to 0.954 and GBM recall from 0.561 to 0.941.
 
-Statistical validation: kNN recall improvement p = 0.003 (** highly significant), GBM p = 0.007 (**)
-
----
+Full tables: [`data/results_summary.csv`](data/results_summary.csv), [`data/significance_tests.csv`](data/significance_tests.csv),
+[`data/hyperparameters.csv`](data/hyperparameters.csv), [`data/sensitivity_analysis.csv`](data/sensitivity_analysis.csv).
 
 ## Repository structure
 
 ```
 cost-sensitive-learning/
+├── index.html                      ← interactive dashboard (served by GitHub Pages)
 ├── code/
-│   └── cost_sensitive_learning.py   ← Full experiment script (~600 lines)
-├── dashboard/
-│   └── cost_sensitive_dashboard.html ← 6-tab interactive dashboard (open in browser)
-├── figures/                          ← 11 publication-quality figures
-│   ├── fig1_dataset_overview.png
-│   ├── fig2_threshold_analysis.png
-│   ├── fig3_metric_comparison.png
-│   ├── fig4_roc_curves.png
-│   ├── fig5_confusion_matrices.png
-│   ├── fig6_cost_distribution.png
-│   ├── fig7_significance.png
-│   ├── fig8_recall_precision_tradeoff.png
-│   ├── fig9_synthetic_experiment.png
-│   ├── fig10_sensitivity_analysis.png
-│   └── fig11_learning_curves.png
+│   └── cost_sensitive_learning.py  ← full experiment: tuning, CV, tests, synthetic data, figures
 ├── data/
-│   ├── breast_cancer.csv
-│   ├── results_summary.csv
-│   ├── significance_tests.csv
-│   ├── hyperparameters.csv
-│   └── sensitivity_analysis.csv
-├── paper/
-│   ├── medical_diagnosis.docx
-│   └── medical_diagnosis.tex
-
-├── requirements.txt
+│   ├── breast_cancer.csv           ← copy of the WDBC data for reference (the script loads it from scikit-learn)
+│   ├── results_summary.csv         ← Table 6 (means, std, 95% CI half-widths)
+│   ├── significance_tests.csv      ← Table 7 (paired t-tests)
+│   ├── hyperparameters.csv         ← Table 5 (selected hyperparameters)
+│   └── sensitivity_analysis.csv    ← cost-ratio sweep
+├── figures/                        ← 11 figures generated by the script
+├── paper/                          ← final ICMLDE 2026 paper (PDF + DOCX)
+├── requirements.txt                ← pinned versions that reproduce the paper exactly
 ├── LICENSE
 └── README.md
 ```
 
----
+## Reproducing the results
 
-## Setup
+Requires Python 3.11 or newer.
 
 ```bash
 git clone https://github.com/talamezher/cost-sensitive-learning.git
 cd cost-sensitive-learning
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cd code && python cost_sensitive_learning.py
+python code/cost_sensitive_learning.py
 ```
 
----
+The run takes about 1–2 minutes on a laptop CPU and overwrites the CSV files in `data/` and the PNG files in `figures/`.
+With the pinned versions in `requirements.txt` the regenerated CSV files are identical to the ones committed here.
+Other scikit-learn versions also run, but Gradient Boosting and Random Forest results can differ slightly because of
+internal changes between releases.
 
+A fixed random seed (42) is used for all CV splits, stochastic estimators and the synthetic data generator.
 
-**Authors:** Tala Mezher, Fida Karam, Moustapha Zeineddine · [github.com/talamezher](https://github.com/talamezher) · May 2026
+## Notes on the data
 
+- Labels are coded **1 = malignant, 0 = benign**. This is the reverse of `sklearn.datasets.load_breast_cancer()`,
+  which uses 0 = malignant; the script flips the labels explicitly.
+- `data/breast_cancer.csv` is the common Kaggle export of the same dataset (it has an empty trailing column). The script does not read it.
+- The 10:1 and 4:1 cost ratios are experimental assumptions, not clinically calibrated values. See Section 8 of the paper for limitations.
 
+## Citation
+
+```bibtex
+@inproceedings{mezher2026costsensitive,
+  title     = {Cost-Sensitive Learning for Medical Diagnosis: Asymmetric Misclassification Costs in Breast Cancer Detection},
+  author    = {Mezher, Tala and Karam, Fida and Zeineddine, Moustapha and Kadry, Seifedine},
+  booktitle = {5th International Conference on Machine Learning and Data Engineering (ICMLDE 2026)},
+  series    = {Procedia Computer Science},
+  publisher = {Elsevier},
+  year      = {2026}
+}
+```
+
+Dataset: Wolberg W., Mangasarian O., Street N., Street W. *Breast Cancer Wisconsin (Diagnostic)*. UCI Machine Learning Repository, 1995. doi:[10.24432/C5DW2B](https://doi.org/10.24432/C5DW2B)
+
+## License
+
+Code is released under the [MIT License](LICENSE). The paper is published open access under
+[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).
