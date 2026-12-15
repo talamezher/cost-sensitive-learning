@@ -38,12 +38,12 @@ UCI Breast Cancer Wisconsin Diagnostic dataset (569 samples, 30 features, 212 ma
 
 | Model | Recall (base → CS) | Mean cost per fold (base → CS) | Change in cost |
 |---|---|---|---|
-| Logistic Regression | 0.9528 → **1.0000** | 10.8 → 24.9 | +130.6% |
+| Logistic Regression | 0.9528 → 1.0000 | 10.8 → 24.9 | +130.6% |
 | Decision Tree | 0.9054 → 0.9526 | 21.8 → 15.2 | −30.3% |
 | Gradient Boosting | 0.9290 → 0.9810 | 16.0 → 9.2 | −42.5% |
 | Random Forest | 0.9240 → 0.9905 | 17.2 → 13.5 | −21.5% |
 | SVM | 0.9574 → 0.9810 | 9.5 → 8.6 | −9.5% |
-| kNN | 0.9242 → 0.9762 | 16.3 → **8.2** | **−49.7%** |
+| kNN | 0.9242 → 0.9762 | 16.3 → 8.2 | −49.7%|
 
 - Recall goes up for all six cost-sensitive models; mean cost goes down for five of six.
 - Logistic regression reaches perfect recall but its cost more than doubles (precision falls to 0.46). Higher sensitivity does not automatically mean lower cost.
@@ -94,7 +94,7 @@ A fixed random seed (42) is used for all CV splits, stochastic estimators and th
 
 ## Notes on the data
 
-- Labels are coded **1 = malignant, 0 = benign**. This is the reverse of `sklearn.datasets.load_breast_cancer()`,
+- Labels are coded 1 = malignant, 0 = benign. This is the reverse of `sklearn.datasets.load_breast_cancer()`,
   which uses 0 = malignant; the script flips the labels explicitly.
 - `data/breast_cancer.csv` is the common Kaggle export of the same dataset (it has an empty trailing column). The script does not read it.
 - The 10:1 and 4:1 cost ratios are experimental assumptions, not clinically calibrated values. See Section 8 of the paper for limitations.
